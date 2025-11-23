@@ -1,0 +1,39 @@
+# Var-Dumper Server Plugin Configuration Example
+
+# Var-Dumper plugin configuration
+vardumper:
+  # TCP server address (default Symfony port 9912)
+  addr: "127.0.0.1:9912"
+
+  # Connection timeouts
+  read_timeout: 60s
+  write_timeout: 10s
+
+  # Max dump size (10MB)
+  max_message_size: 10485760
+
+  # Jobs integration
+  jobs:
+    pipeline: "vardumper"  # Target pipeline
+    priority: 10            # Job priority
+    delay: 0                # Immediate processing
+    auto_ack: true          # Auto-acknowledge
+
+# Jobs plugin configuration
+jobs:
+  pipelines:
+    vardumper:
+      driver: memory
+      config:
+        priority: 10
+        prefetch: 10
+
+  # Consume configuration
+  consume:
+    - vardumper
+
+# HTTP plugin (for PHP worker)
+http:
+  address: 0.0.0.0:8080
+  pool:
+    num_workers: 4
