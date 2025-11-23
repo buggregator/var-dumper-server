@@ -14,14 +14,14 @@ This plugin replaces the PHP-based Symfony Var-Dumper Server with a high-perform
 ## Configuration
 
 ```yaml
-vardumper:
+var-dumper:
   addr: "127.0.0.1:9912"     # TCP listen address
   read_timeout: 60s           # Connection read timeout
   write_timeout: 10s          # Connection write timeout
   max_message_size: 10485760  # 10MB max dump size
 
   jobs:
-    pipeline: "vardumper"     # Target Jobs pipeline
+    pipeline: "var-dumper"     # Target Jobs pipeline
     priority: 10              # Job priority
     delay: 0                  # Processing delay
     auto_ack: true            # Auto-acknowledge jobs

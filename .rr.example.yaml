@@ -1,7 +1,7 @@
 # Var-Dumper Server Plugin Configuration Example
 
 # Var-Dumper plugin configuration
-vardumper:
+var-dumper:
   # TCP server address (default Symfony port 9912)
   addr: "127.0.0.1:9912"
 
@@ -14,7 +14,7 @@ vardumper:
 
   # Jobs integration
   jobs:
-    pipeline: "vardumper"  # Target pipeline
+    pipeline: "var-dumper"  # Target pipeline
     priority: 10            # Job priority
     delay: 0                # Immediate processing
     auto_ack: true          # Auto-acknowledge
@@ -22,7 +22,7 @@ vardumper:
 # Jobs plugin configuration
 jobs:
   pipelines:
-    vardumper:
+    var-dumper:
       driver: memory
       config:
         priority: 10
@@ -30,7 +30,7 @@ jobs:
 
   # Consume configuration
   consume:
-    - vardumper
+    - var-dumper
 
 # HTTP plugin (for PHP worker)
 http:

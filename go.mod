@@ -1,4 +1,4 @@
-module github.com/roadrunner-server/vardumper
+module github.com/buggregator/var-dumper-server
 
 go 1.23
 

@@ -1,13 +1,13 @@
-name: vardumper
-owner: roadrunner-plugins
+name: var-dumper-server
+owner: buggregator
 description: "TCP server for receiving Symfony Var-Dumper dumps and forwarding to Jobs plugin for processing"
 category: monitoring
 dependencies:
   - logger
   - jobs
-docsUrl: https://github.com/roadrunner-plugins/vardumper
+docsUrl: https://github.com/buggregator/var-dumper-server
 author:
-  name: RoadRunner Team
+  name: butschster
 license: MIT
 keywords:
   - debugging

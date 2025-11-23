@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	PluginName = "vardumper"
+	PluginName = "var-dumper"
 )
 
 // Logger interface for dependency injection
