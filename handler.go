@@ -20,21 +20,21 @@ func (p *Plugin) handleConnection(ctx context.Context, conn net.Conn, clientID i
 		zap.String("remote_addr", remoteAddr),
 	)
 
-	// Set deadlines
+	// Read message until newline (Var-Dumper protocol terminator)
+	reader := bufio.NewReader(conn)
+
+	// Set initial read deadline
 	if err := conn.SetReadDeadline(time.Now().Add(p.cfg.ReadTimeout)); err != nil {
 		p.log.Error("failed to set read deadline", zap.Error(err))
 		return
 	}
-
-	// Read message until newline (Var-Dumper protocol terminator)
-	reader := bufio.NewReader(conn)
 
 	// Read with size limit
 	message := make([]byte, 0, 4096)
 	for {
 		line, err := reader.ReadBytes('\n')
 		if err != nil {
-			if len(message) == 0 {
+			if len(message) == 0 && len(line) == 0 {
 				p.log.Error("read error",
 					zap.Int("client_id", clientID),
 					zap.Error(err),

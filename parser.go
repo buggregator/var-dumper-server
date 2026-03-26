@@ -3,6 +3,7 @@ package vardumper
 import (
 	"bytes"
 	"encoding/base64"
+	"strings"
 
 	"github.com/roadrunner-server/errors"
 )
@@ -20,10 +21,17 @@ func parseMessage(raw []byte) (string, map[string]interface{}, error) {
 	// Strip trailing newline if present
 	message := bytes.TrimRight(raw, "\n\r")
 
+	// Strip any whitespace that may be embedded in the base64 payload
+	cleaned := strings.NewReplacer("\r", "", "\n", "", " ", "", "\t", "").Replace(string(message))
+
 	// Validate base64 encoding by attempting decode
-	decoded, err := base64.StdEncoding.DecodeString(string(message))
+	decoded, err := base64.StdEncoding.DecodeString(cleaned)
 	if err != nil {
-		return "", nil, errors.E(op, errors.Errorf("invalid base64 encoding: %v", err))
+		// Fallback: try without padding (some Symfony versions may omit it)
+		decoded, err = base64.RawStdEncoding.DecodeString(cleaned)
+		if err != nil {
+			return "", nil, errors.E(op, errors.Errorf("invalid base64 encoding: %v", err))
+		}
 	}
 
 	// Validate it looks like PHP serialized data
@@ -32,9 +40,9 @@ func parseMessage(raw []byte) (string, map[string]interface{}, error) {
 		return "", nil, errors.E(op, errors.Str("invalid PHP serialized format: expected array"))
 	}
 
-	// Return the original base64-encoded payload for PHP to deserialize
+	// Return the cleaned base64-encoded payload for PHP to deserialize
 	// PHP will do: unserialize(base64_decode($payload))
-	payload := string(message)
+	payload := cleaned
 
 	// Extract basic context information (best-effort)
 	context := extractBasicContext(decoded)
@@ -75,5 +83,8 @@ func extractBasicContext(data []byte) map[string]interface{} {
 		}
 	}
 
+	if len(context) == 0 {
+		return nil
+	}
 	return context
 }
