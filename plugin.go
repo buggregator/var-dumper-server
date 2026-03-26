@@ -203,10 +203,13 @@ func (p *Plugin) pushToJobs(dump *DumpData) error {
 	}
 
 	// Convert to jobs message
-	msg := dumpToJobMessage(dump, &p.cfg.Jobs)
+	msg, err := dumpToJobMessage(dump, &p.cfg.Jobs)
+	if err != nil {
+		return errors.E(op, err)
+	}
 
 	// Push directly to Jobs plugin
-	err := p.jobs.Push(context.Background(), msg)
+	err = p.jobs.Push(context.Background(), msg)
 	if err != nil {
 		return errors.E(op, err)
 	}

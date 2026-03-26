@@ -3,6 +3,7 @@ package vardumper
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strconv"
 
 	"github.com/google/uuid"
@@ -113,8 +114,11 @@ func (j *Job) UpdatePriority(p int64) {
 }
 
 // dumpToJobMessage converts DumpData to a jobs.Message for the Jobs plugin
-func dumpToJobMessage(dump *DumpData, cfg *JobsConfig) jobs.Message {
-	payload, _ := json.Marshal(dump)
+func dumpToJobMessage(dump *DumpData, cfg *JobsConfig) (jobs.Message, error) {
+	payload, err := json.Marshal(dump)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal dump data: %w", err)
+	}
 
 	// Generate a unique job ID
 	jobID := uuid.NewString()
@@ -134,5 +138,5 @@ func dumpToJobMessage(dump *DumpData, cfg *JobsConfig) jobs.Message {
 			Delay:    cfg.Delay,
 			AutoAck:  cfg.AutoAck,
 		},
-	}
+	}, nil
 }
